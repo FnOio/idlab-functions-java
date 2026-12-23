@@ -489,4 +489,9 @@ public class IDLabFunctionsTest {
         String result = IDLabFunctions.alwaysReturnsABC();
         assertEquals("ABC", result);
     }
+
+    @Test
+    public void everyMappedMethodExists() throws IOException {
+        TestResources.assertMethodsExist("/fno/functions_idlab.ttl", IDLabFunctions.class, UtilFunctions.class);
+    }
 }

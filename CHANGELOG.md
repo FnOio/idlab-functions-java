@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+- The RML-FNML functions (`rml-fn:`) except `parseURL`: `RMLFunctions`, described by `fno/rml-fn.ttl`, the published copy that `sync-rml-fn.sh` keeps, and `fno/rml-fn_java_mapping.ttl`.
+- `bump-version.sh` stops on a `-SNAPSHOT` dependency.
+
 ### Changed
 - Maven Central deployments are named after the artifact and its version, such as `idlab-functions-java 1.5.3`.
-- HANDBOOK: the agent request contract follows the software-handbook contract of 2026-11-18.
+- HANDBOOK: the agent request contract follows the software-handbook contract of 2026-12-14.
+- Tests: every `fnom:method-name` names an existing method.
+- `UtilFunctions.equal`/`notEqual` and `IDLabFunctions.toUpperCaseURL` call `RMLFunctions`, and `commons-text` is a declared dependency.
 
 ## [1.5.2] - 2026-10-08
 
@@ -137,7 +143,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - IDLabFunctions: rename 'template' to 'iri'
-
 
 ### Changed
 - IDLabFunctions: move state dir path resolving to separate method

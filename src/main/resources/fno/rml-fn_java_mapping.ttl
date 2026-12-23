@@ -1,0 +1,127 @@
+@prefix fno:        <https://w3id.org/function/ontology#> .
+@prefix fnoi:       <https://w3id.org/function/vocabulary/implementation#> .
+@prefix fnom:       <https://w3id.org/function/vocabulary/mapping#> .
+@prefix idlab-fn-m: <https://w3id.org/imec/idlab/function-mapping#> .
+@prefix rml-fn:     <http://w3id.org/rml/fn/> .
+@prefix xsd:        <http://www.w3.org/2001/XMLSchema#> .
+
+# The Java implementation of the RML-FNML functions that rml-fn.ttl describes.
+
+###########
+# CLASSES #
+###########
+
+idlab-fn-m:rmlFunctions a fnoi:JavaClass ;
+  fnoi:class-name "be.ugent.knows.idlabFunctions.RMLFunctions" .
+
+#####################
+# FUNCTION MAPPINGS #
+#####################
+
+idlab-fn-m:rmlFnIsNullMapping
+    a                   fno:Mapping ;
+    fno:function        rml-fn:isNull ;
+    fno:implementation  idlab-fn-m:rmlFunctions ;
+    fno:methodMapping   [ a fnom:StringMethodMapping ; fnom:method-name "isNull" ] .
+
+idlab-fn-m:rmlFnIsNotNullMapping
+    a                   fno:Mapping ;
+    fno:function        rml-fn:isNotNull ;
+    fno:implementation  idlab-fn-m:rmlFunctions ;
+    fno:methodMapping   [ a fnom:StringMethodMapping ; fnom:method-name "isNotNull" ] .
+
+idlab-fn-m:rmlFnEqualsMapping
+    a                   fno:Mapping ;
+    fno:function        rml-fn:equals ;
+    fno:implementation  idlab-fn-m:rmlFunctions ;
+    fno:methodMapping   [ a fnom:StringMethodMapping ; fnom:method-name "equals" ] .
+
+idlab-fn-m:rmlFnNotEqualsMapping
+    a                   fno:Mapping ;
+    fno:function        rml-fn:notEquals ;
+    fno:implementation  idlab-fn-m:rmlFunctions ;
+    fno:methodMapping   [ a fnom:StringMethodMapping ; fnom:method-name "notEquals" ] .
+
+idlab-fn-m:rmlFnIFMapping
+    a                   fno:Mapping ;
+    fno:function        rml-fn:IF ;
+    fno:implementation  idlab-fn-m:rmlFunctions ;
+    fno:methodMapping   [ a fnom:StringMethodMapping ; fnom:method-name "ifThenElse" ] .
+
+idlab-fn-m:rmlFnHelloWorldMapping
+    a                   fno:Mapping ;
+    fno:function        rml-fn:helloWorld ;
+    fno:implementation  idlab-fn-m:rmlFunctions ;
+    fno:methodMapping   [ a fnom:StringMethodMapping ; fnom:method-name "helloWorld" ] .
+
+idlab-fn-m:rmlFnToUpperCaseMapping
+    a                   fno:Mapping ;
+    fno:function        rml-fn:toUpperCase ;
+    fno:implementation  idlab-fn-m:rmlFunctions ;
+    fno:methodMapping   [ a fnom:StringMethodMapping ; fnom:method-name "toUpperCase" ] .
+
+idlab-fn-m:rmlFnToUpperCaseURLMapping
+    a                   fno:Mapping ;
+    fno:function        rml-fn:toUpperCaseURL ;
+    fno:implementation  idlab-fn-m:rmlFunctions ;
+    fno:methodMapping   [ a fnom:StringMethodMapping ; fnom:method-name "toUpperCaseURL" ] .
+
+idlab-fn-m:rmlFnLengthMapping
+    a                   fno:Mapping ;
+    fno:function        rml-fn:length ;
+    fno:implementation  idlab-fn-m:rmlFunctions ;
+    fno:methodMapping   [ a fnom:StringMethodMapping ; fnom:method-name "length" ] .
+
+idlab-fn-m:rmlFnSubstringMapping
+    a                   fno:Mapping ;
+    fno:function        rml-fn:substring ;
+    fno:implementation  idlab-fn-m:rmlFunctions ;
+    fno:methodMapping   [ a fnom:StringMethodMapping ; fnom:method-name "substring" ] .
+
+idlab-fn-m:rmlFnReplaceMapping
+    a                   fno:Mapping ;
+    fno:function        rml-fn:replace ;
+    fno:implementation  idlab-fn-m:rmlFunctions ;
+    fno:methodMapping   [ a fnom:StringMethodMapping ; fnom:method-name "replace" ] .
+
+idlab-fn-m:rmlFnEscapeMapping
+    a                   fno:Mapping ;
+    fno:function        rml-fn:escape ;
+    fno:implementation  idlab-fn-m:rmlFunctions ;
+    fno:methodMapping   [ a fnom:StringMethodMapping ; fnom:method-name "escape" ] .
+
+# parseURL has three outputs, and function-agent runs only the first, so its method only throws;
+# function-agent loads only functions that have a mapping.
+idlab-fn-m:rmlFnParseURLMapping
+    a                   fno:Mapping ;
+    fno:function        rml-fn:parseURL ;
+    fno:implementation  idlab-fn-m:rmlFunctions ;
+    fno:methodMapping   [ a fnom:StringMethodMapping ; fnom:method-name "parseURL" ] .
+
+###############################################
+# SUPPLEMENT TO rml-fn.ttl FOR FUNCTION-AGENT #
+###############################################
+
+# Until function-agent identifies parameters and outputs by their IRI,
+# it needs an fno:predicate and an fno:type on each of them.
+# rml-fn.ttl leaves fno:predicate out, because rml:parameter and rml:return name the fno:Parameter or fno:Output itself,
+# so here each is its own fno:predicate.
+# Where rml-fn.ttl has no fno:type, xsd:anyAtomicType makes function-agent pass the value as it is.
+
+rml-fn:param          fno:predicate rml-fn:param .
+rml-fn:compared       fno:predicate rml-fn:compared .
+rml-fn:boolParam      fno:predicate rml-fn:boolParam .
+rml-fn:thenValue      fno:predicate rml-fn:thenValue ;      fno:type xsd:anyAtomicType .
+rml-fn:elseValue      fno:predicate rml-fn:elseValue ;      fno:type xsd:anyAtomicType .
+rml-fn:boolOut        fno:predicate rml-fn:boolOut .
+rml-fn:resultOut      fno:predicate rml-fn:resultOut ;      fno:type xsd:anyAtomicType .
+rml-fn:input          fno:predicate rml-fn:input .
+rml-fn:from           fno:predicate rml-fn:from .
+rml-fn:find           fno:predicate rml-fn:find .
+rml-fn:replacement    fno:predicate rml-fn:replacement .
+rml-fn:mode           fno:predicate rml-fn:mode .
+rml-fn:stringOutput   fno:predicate rml-fn:stringOutput .
+rml-fn:integerOutput  fno:predicate rml-fn:integerOutput .
+rml-fn:protocolOutput fno:predicate rml-fn:protocolOutput .
+rml-fn:domainOutput   fno:predicate rml-fn:domainOutput .
+rml-fn:pathOutput     fno:predicate rml-fn:pathOutput .

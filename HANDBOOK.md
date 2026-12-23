@@ -33,7 +33,7 @@ Where things live:
 
 ## Agent request contract (for AI agents/LLMs)
 
-<!-- software-handbook contract: 2026-11-18 -->
+<!-- software-handbook contract: 2026-12-14 -->
 
 Every implementation request handled by an AI agent/LLM follows these constraints:
 
@@ -53,10 +53,10 @@ Every implementation request handled by an AI agent/LLM follows these constraint
 - Update existing tests (code or fixtures) in the same patch when the change requires it, and list each update with its reason in the hand-over. Never weaken a test only to make it pass.
 - Update `CHANGELOG.md` for every change when the project keeps one, internal ones included (tests, CI, refactoring, removed code): keep `## Unreleased` a short summary of what changed since the last release. A feature that is new since the last release is one Added line, which later fixes update instead of getting lines of their own. Each line covers one concern; changes of the same concern share a line (such as editorial changes, or updated dependency versions). A line states what is true now, without the old behavior; a fix that only removes a divergence that should not have existed (one part behaving unlike the rest) gets a few words in the line of its concern at most.
 - Before handing over, review the patch as the maintainer would (correctness, leaner code and docs, changelog) and fix what you find, so the maintainer's review is the last round.
-- Before a release, review everything changed since the previous release (the code for correctness, the documentation and changelog for accuracy and brevity), check the dependencies (undeclared, outdated, vulnerable), and list the open items that change the released artifact, so they ship in this release.
+- Before a release, review everything changed since the previous release (the code for correctness, the documentation and changelog for accuracy and brevity), check the dependencies (undeclared, outdated, vulnerable, unreleased), and list the open items that change the released artifact, so they ship in this release.
 - Hand over in one short message: what is ready (with a commit message), what needs the maintainer's judgement (each non-obvious removal or changed test, with its evidence), what was verified (commands and results), and the maintainer's next actions in order. Details belong in the changelog and docs.
 - Check whether `README.md` needs updates for user-visible behavior or workflow changes, and update it when needed.
-- Write documentation (this handbook, READMEs, `TODO.md`, `CHANGELOG.md`, code comments) as plain positive statements: say what is true and leave out the contrast ("X, not Y"). Keep a negative only when it is the point itself, such as a prohibition, a warning, or a known limitation. Break the lines of code comments and Markdown at sentence and clause boundaries; a line is as long as its clause.
+- Write documentation (this handbook, READMEs, `TODO.md`, `CHANGELOG.md`, code comments) about the current state only, as plain positive statements: say what is true now. Leave out the contrast ("X, not Y"), earlier behavior and alternatives that were considered; those belong in the commit message. Keep a negative only when it is the point itself, such as a prohibition, a warning, or a known limitation. Break the lines of code comments and Markdown at sentence and clause boundaries; a line is as long as its clause.
 - If there are difficulties during fulfillment, document them in the most appropriate existing handbook location (create a new chapter only when truly necessary) so future requests start with better context.
 - A preference or principle that the maintainer states while handling a request is documented so that every later request follows it: a general one in this contract (and in the software-handbook skill it comes from), a project-specific one in the handbook chapter it belongs to. When it is unclear which, ask.
 - When a request is a list of feedback (such as a `TODO.md`), clean up after handling it: remove the items that are done, keep every open item as a clear task (an open question or an offered follow-up is an open item), and remove temporary files created along the way.
@@ -66,7 +66,8 @@ Every implementation request handled by an AI agent/LLM follows these constraint
 Package `be.ugent.knows.idlabFunctions`:
 
 - `IDLabFunctions` holds nearly all functions: string and list predicates, `decide`/`trueCondition`/`isNull`, MIME type and file reading, `slugify`, date normalization, `concat`/`concatSequence`/`crossConcatSequence`, `jsonize`, CSV `lookup`/`lookupWithDelimiter`/`multipleLookup`, `dbpediaSpotlight`, the stateful LDES change-detection functions (`generateUniqueIRI`, `createUniqueIRI`, `updateUniqueIRI`, `implicit*`/`explicit*` create/update/delete), and `alwaysReturnsABC` (used by the RML-FNML test cases).
-- `UtilFunctions` holds `equal` and `notEqual`.
+- `UtilFunctions` holds `equal` and `notEqual`, which call `RMLFunctions.equals` and `notEquals`.
+- `RMLFunctions` implements the functions of [RML-FNML](https://w3id.org/rml/fnml/spec) (`rml-fn:`, `http://w3id.org/rml/fn/`); `IDLabFunctions.toUpperCaseURL` calls its `toUpperCaseURL`.
 - `IDLabTestFunctions` holds test helpers exposed through FnO (`random`, `getNull`, `generateA`).
 - `MIMETypes` is the static extension-to-MIME-type map behind `getMIMEType`.
 
@@ -79,6 +80,13 @@ Package `be.ugent.knows.util` holds `Utils` (file resolution, file reading, dire
 `src/main/resources/fno/functions_idlab.ttl` describes each function (`fno:Function`, parameters, outputs) and maps it to a Java method name through `fno:methodMapping` / `fnom:StringMethodMapping`. `functions_idlab_classes_java_mapping.ttl` maps the implementation IRIs to the classes `IDLabFunctions` and `UtilFunctions`; `functions_idlab_test_classes_java_mapping.ttl` additionally maps `IDLabTestFunctions`. The `fno_idlab_old/` directory keeps the same structure under the earlier namespace for engines that still use it.
 
 A function becomes usable from an FnO-aware engine only once it is described in these Turtle files; a Java method alone is invisible to such engines. `multipleLookup` exists in Java only and has no FnO description.
+
+`rml-fn.ttl` is a copy of the published descriptions of the RML-FNML functions (https://kg-construct.github.io/rml-fnml/functions/rml-fn.ttl), never edited by hand:
+`./sync-rml-fn.sh` copies the published file, and `./sync-rml-fn.sh --check` exits 1 when the copy differs.
+`rml-fn_java_mapping.ttl` maps each of its functions to a method of `RMLFunctions`.
+It also supplements `rml-fn.ttl` for function-agent, which needs an `fno:predicate` and an `fno:type` on every parameter and output:
+each is its own `fno:predicate`, as `rml:parameter` and `rml:return` name it, and `xsd:anyAtomicType` is the type of those without one.
+`rml-fn:parseURL` has three outputs, and function-agent runs only the first, so its method only throws.
 
 ## State
 
@@ -117,5 +125,7 @@ Tests:
 ## Release process
 
 Step-by-step instructions are in [RELEASE.md](RELEASE.md).
+
+Before it commits, `bump-version.sh` checks that no dependency is a `-SNAPSHOT`.
 
 Release tags are named `v<version>`. The tag pipeline builds with the `release` Maven profile, which adds source and Javadoc jars, signs with GPG and publishes to Maven Central through `central-publishing-maven-plugin`; `.m2/settings.xml` reads the Central credentials from `MAVEN_REPO_USER` / `MAVEN_REPO_PASS`.

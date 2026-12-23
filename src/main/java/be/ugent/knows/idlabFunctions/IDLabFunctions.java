@@ -234,11 +234,7 @@ public class IDLabFunctions {
     }
 
     public static String toUpperCaseURL(String test) {
-        String upperTest = test.toUpperCase();
-        if (!upperTest.startsWith("HTTP://")) {
-            upperTest = "HTTP://" + upperTest;
-        }
-        return upperTest;
+        return RMLFunctions.toUpperCaseURL(test);
     }
 
     /**
