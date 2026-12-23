@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [1.6.0] - 2026-12-23
+
 ### Added
 - The RML-FNML functions (`rml-fn:`) except `parseURL`: `RMLFunctions`, described by `fno/rml-fn.ttl`, the published copy that `sync-rml-fn.sh` keeps, and `fno/rml-fn_java_mapping.ttl`.
 - `bump-version.sh` stops on a `-SNAPSHOT` dependency.
@@ -223,6 +225,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Code extracted from [RMLMapper](https://github.com/RMLio/rmlmapper-java)
 
+[1.6.0]: https://github.com/FnOio/idlab-functions-java/compare/v1.5.2...v1.6.0
 [1.5.2]: https://github.com/FnOio/idlab-functions-java/compare/v1.5.1...v1.5.2
 [1.5.1]: https://github.com/FnOio/idlab-functions-java/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/FnOio/idlab-functions-java/compare/v1.4.0...v1.5.0
